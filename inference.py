@@ -62,21 +62,23 @@ def parse_action(response_text: str) -> dict[str, Any]:
     }
 
 
-def main() -> None:
-    base_url = os.environ.get("API_BASE_URL", "http://127.0.0.1:8000")
+
+async def main() -> None:
+    vpa_base_url = os.environ.get("VPA_API_BASE_URL", "http://0.0.0.0:8000")
+    ai_base_url = os.environ.get("OPENAI_API_BASE_URL") or os.environ.get("NEBIUS_TOKEN_FACTORY_URL")
     model_name = os.environ["MODEL_NAME"]
-    api_key = os.environ.get("HF_TOKEN") or os.environ.get("OPENAI_API_KEY")
+    api_key = os.environ.get("HF_TOKEN") or os.environ.get("OPENAI_API_KEY") or os.environ.get("NEBIUS_API_KEY")
 
     if not api_key:
         raise RuntimeError("Set HF_TOKEN or OPENAI_API_KEY before running inference.py.")
 
-    client = OpenAI(base_url=base_url, api_key=api_key)
-    env = VpaEnv(base_url=base_url)
+    client = OpenAI(base_url=ai_base_url, api_key=api_key)
+    env = VpaEnv(base_url=vpa_base_url)
 
     try:
         task_scores: list[float] = []
         for task_id in DEFAULT_TASK_SEQUENCE:
-            result = env.reset(task_id=task_id)
+            result = await env.reset(task_id=task_id)
             observation = result.observation.model_dump()
             print(f"\n=== {task_id} ===")
 
@@ -94,7 +96,7 @@ def main() -> None:
                 action_payload = parse_action(response_text)
                 action = VpaAction(**action_payload)
 
-                result = env.step(action)
+                result = await env.step(action)
                 observation = result.observation.model_dump()
                 print(
                     f"step={step} reward={result.reward:+.3f} score={observation['score']:.3f} done={result.done}"
@@ -108,8 +110,10 @@ def main() -> None:
         mean_score = sum(task_scores) / len(task_scores)
         print(f"\nmean_score={mean_score:.3f}")
     finally:
-        env.close()
+        await env.close()
 
 
 if __name__ == "__main__":
-    main()
+    import asyncio
+
+    asyncio.run(main())
