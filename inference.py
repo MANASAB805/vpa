@@ -65,12 +65,12 @@ def parse_action(response_text: str) -> dict[str, Any]:
 
 async def main() -> None:
     vpa_base_url = os.environ.get("VPA_API_BASE_URL", "http://0.0.0.0:8000")
-    ai_base_url = os.environ.get("OPENAI_API_BASE_URL") or os.environ.get("NEBIUS_TOKEN_FACTORY_URL")
+    ai_base_url = os.environ.get("API_BASE_URL")
     model_name = os.environ["MODEL_NAME"]
-    api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("NEBIUS_API_KEY")
+    api_key = os.environ.get("API_KEY")
 
     if not api_key:
-        raise RuntimeError("Set OPENAI_API_KEY and OPENAI_API_BASE_URL or NEBIUS_API_KEY and NEBIUS_TOKEN_FACTORY_URL env vars before running inference.py.")
+        raise RuntimeError("Set API_KEY and API_BASE_URL env vars before running inference.py.")
     if not model_name:
         raise RuntimeError("Set MODEL_NAME env var to run inference")
 
