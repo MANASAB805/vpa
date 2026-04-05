@@ -83,18 +83,18 @@ Inspect it through the built-in OpenEnv endpoints on `http://127.0.0.1:8000`.
 The root `inference.py` follows the submission requirement and uses the OpenAI client. It expects:
 
 - `VPA_API_BASE_URL`: base URL for the environment server, default `http://0.0.0.0:8000`
-- `OPENAI_API_URL` or `NEBIUS_TOKEN_FACTORY_URL`: OpenAI-compatible API base URL. Use `https://api.openai.com/v1` if you want to run against the real OpenAI API(you are using `OPENAI_API_KEY` not `NEBIUS_TOKEN_FACTORY_URL`) Otherwise, use `https://api.tokenfactory.nebius.com/v1/`(Nebius).
+- `API_BASE_URL`: OpenAI-compatible API base URL.
 - `MODEL_NAME`: model identifier used for `chat.completions.create` calls, e.g. `gpt-4o-mini`.
-- `NEBIUS_API_KEY` or `OPENAI_API_KEY`: API key for the OpenAI-compatible endpoint.
+- `API_KEY`: API key for the OpenAI-compatible endpoint.
 
 Run it with:
 
 ```bash
-OPENAI_API_URL=https://api.openai.com/v1 MODEL_NAME=gpt-4o-mini OPENAI_API_KEY=... uv run python inference.py
+API_BASE_URL=https://api.openai.com/v1 MODEL_NAME=gpt-4o-mini OPENAI_API_KEY=... uv run python inference.py
 ```
 or, - if you want to run against Nebius, (let's say you want to use `NousResearch/Hermes-4-70B` model)
 ```bash
-NEBIUS_TOKEN_FACTORY_URL=https://api.tokenfactory.nebius.com/v1/ MODEL_NAME=NousResearch/Hermes-4-70B NEBIUS_API_KEY=... uv run python inference.py
+API_BASE_URL=https://api.tokenfactory.nebius.com/v1/ MODEL_NAME=NousResearch/Hermes-4-70B API_KEY=... uv run python inference.py
 ```
 
 ## Validation
