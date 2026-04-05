@@ -1,3 +1,12 @@
+---
+title: Vpa
+emoji: 🛡️
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+pinned: false
+---
+
 # VPA OpenEnv
 
 VPA OpenEnv is a deterministic security patching environment for the OpenEnv hackathon track. The agent receives a vulnerable mini-repository, a concrete vulnerability report, and a set of behavioral constraints. It responds with file replacements, and the environment grades the patch with deterministic task-specific checks.
