@@ -17,6 +17,11 @@ app = create_app(
 )
 
 
+@app.get("/")
+def read_root():
+    return {"status": "ok", "message": "VPA OpenEnv is running."}
+
+
 def main() -> None:
     uvicorn.run("vpa_env.server:app", host="0.0.0.0", port=8000)
 
