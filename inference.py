@@ -65,8 +65,8 @@ def parse_action(response_text: str) -> dict[str, Any]:
 
 async def main() -> None:
     vpa_base_url = os.environ.get("VPA_API_BASE_URL", "http://0.0.0.0:8000")
-    ai_base_url = os.environ.get("API_BASE_URL")
-    model_name = os.environ["MODEL_NAME"]
+    ai_base_url = os.environ.get("API_BASE_URL", "https://api.openai.com/v1")
+    model_name = os.environ["MODEL_NAME", "gpt-5.4"]
     api_key = os.environ.get("API_KEY")
 
     if not api_key:
