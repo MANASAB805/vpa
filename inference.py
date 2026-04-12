@@ -7,6 +7,14 @@ import threading
 import time
 from typing import Any
 
+# Ensure src/ (vpa_env) and the project root (server/) are always importable,
+# regardless of how/where this script is invoked (e.g. /tmp/workspace by the validator).
+_HERE = os.path.dirname(os.path.abspath(__file__))
+for _p in [_HERE, os.path.join(_HERE, "src")]:
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+
 import httpx
 
 from openai import OpenAI
@@ -70,18 +78,13 @@ def parse_action(response_text: str) -> dict[str, Any]:
 
 def start_server() -> None:
     """Start the VPA server in a background daemon thread."""
-    # Ensure src/ is on the path when running without `pip install -e .`
-    src_path = os.path.join(os.path.dirname(__file__), "src")
-    if src_path not in sys.path:
-        sys.path.insert(0, src_path)
-
     from server.app import main as run_server  # noqa: PLC0415
 
     thread = threading.Thread(target=run_server, daemon=True)
     thread.start()
 
 
-def wait_for_server(url: str, timeout: int = 30) -> None:
+def wait_for_server(url: str, timeout: int = 60) -> None:
     """Block until the server responds or timeout is reached."""
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -90,7 +93,7 @@ def wait_for_server(url: str, timeout: int = 30) -> None:
             if r.status_code < 500:
                 print(f"VPA server ready at {url}")
                 return
-        except httpx.TransportError:
+        except (httpx.TransportError, httpx.ConnectError):
             pass
         time.sleep(1)
     raise RuntimeError(f"VPA server did not start within {timeout}s")
