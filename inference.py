@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+import threading
+import time
 from typing import Any
+
+import httpx
 
 from openai import OpenAI
 
@@ -63,8 +68,42 @@ def parse_action(response_text: str) -> dict[str, Any]:
 
 
 
+def start_server() -> None:
+    """Start the VPA server in a background daemon thread."""
+    # Ensure src/ is on the path when running without `pip install -e .`
+    src_path = os.path.join(os.path.dirname(__file__), "src")
+    if src_path not in sys.path:
+        sys.path.insert(0, src_path)
+
+    from server.app import main as run_server  # noqa: PLC0415
+
+    thread = threading.Thread(target=run_server, daemon=True)
+    thread.start()
+
+
+def wait_for_server(url: str, timeout: int = 30) -> None:
+    """Block until the server responds or timeout is reached."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            r = httpx.get(f"{url}/health", timeout=2)
+            if r.status_code < 500:
+                print(f"VPA server ready at {url}")
+                return
+        except httpx.TransportError:
+            pass
+        time.sleep(1)
+    raise RuntimeError(f"VPA server did not start within {timeout}s")
+
+
 async def main() -> None:
     vpa_base_url = os.environ.get("VPA_API_BASE_URL", "http://0.0.0.0:8000")
+
+    if not os.environ.get("VPA_API_BASE_URL"):
+        print("Starting VPA server in background...")
+        start_server()
+        wait_for_server(vpa_base_url)
+
     ai_base_url = os.environ.get("API_BASE_URL", "https://api.openai.com/v1")
     model_name = os.environ.get("MODEL_NAME", "gpt-5.4")
     api_key = os.getenv("HF_TOKEN") or os.getenv("API_KEY")
